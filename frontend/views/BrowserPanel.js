@@ -162,6 +162,21 @@ module.exports = kind({
               options: {parse: true},
               parse: function (data) {
                 try {
+                  if (url === ConfigUtils.repositoryBetaBaseURL) {
+                    var release = data && data.filter(function (item) { return item.prerelease && !item.draft; })[0];
+                    if (!release) return [];
+                    var manifest = release.assets && release.assets.filter(function (asset) { return /\.manifest\.json$/.test(asset.name); })[0];
+                    if (!manifest) return [];
+                    return [{
+                      id: 'org.webosbrew.hbchannel',
+                      uid: 'org.webosbrew.hbchannel|' + url,
+                      title: 'Homebrew Channel (Beta)',
+                      version: release.tag_name.replace(/^v/, ''),
+                      manifestUrl: manifest.browser_download_url,
+                      repository: url,
+                      official: false,
+                    }];
+                  }
                   if (data && data.packages) {
                     data.packages.forEach(function (element) {
                       element.uid = element.id + '|' + url;

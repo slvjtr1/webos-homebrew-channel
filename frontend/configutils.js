@@ -1,11 +1,13 @@
 var repositoryBaseURL = 'https://repo.webosbrew.org/api/apps.json';
 var repositoryNonfreeBaseURL = 'https://repo.webosbrew.org/api/non-free/apps.json';
+var repositoryBetaBaseURL = 'https://api.github.com/repos/webosbrew/webos-homebrew-channel/releases';
 
 function getConfig() {
   var repositoriesConfig = {
     repositories: [],
     disableDefault: false,
     enableNonfree: false,
+    enableBeta: false,
   };
 
   var storedConfig = window.localStorage['repositoriesConfig'];
@@ -22,6 +24,8 @@ function getConfig() {
       repositoriesConfig.repositories = parsed.repositories;
     if (parsed.enableNonfree !== undefined)
       repositoriesConfig.enableNonfree = parsed.enableNonfree;
+    if (parsed.enableBeta !== undefined)
+      repositoriesConfig.enableBeta = parsed.enableBeta;
   } catch (err) {
     console.warn('Config load failed:', err);
   }
@@ -35,6 +39,7 @@ function getRepositories() {
     var repos = repositoriesConfig.repositories.map(function (repo) { return repo.url; });
     if (!repositoriesConfig.disableDefault) repos.push(repositoryBaseURL);
     if (repositoriesConfig.enableNonfree) repos.push(repositoryNonfreeBaseURL);
+    if (repositoriesConfig.enableBeta) repos.push(repositoryBetaBaseURL);
     return repos;
   } catch (err) {
     console.warn(err);
@@ -49,6 +54,7 @@ function setConfig(config) {
 
 module.exports = {
   repositoryBaseURL: repositoryBaseURL,
+  repositoryBetaBaseURL: repositoryBetaBaseURL,
 
   getRepositories: getRepositories,
   getConfig: getConfig,
